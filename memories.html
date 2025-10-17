@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anılar Arşivi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .archive-header {
+            text-align: center;
+            padding: 100px 20px 50px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .archive-header h1 {
+            font-size: 48px;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+        }
+        
+        .back-link {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid var(--text-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 24px;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        
+        .back-link:hover {
+            transform: scale(1.1) rotate(-180deg);
+            background: var(--accent-color);
+        }
+        
+        .polaroid-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            padding: 50px;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .polaroid {
+            background: #fff;
+            padding: 15px;
+            padding-bottom: 60px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transform: rotate(var(--rotation));
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .polaroid:nth-child(odd) {
+            --rotation: -2deg;
+        }
+        
+        .polaroid:nth-child(even) {
+            --rotation: 2deg;
+        }
+        
+        .polaroid:hover {
+            transform: rotate(0deg) scale(1.05);
+            z-index: 10;
+        }
+        
+        .polaroid-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .polaroid-caption {
+            color: #333;
+            text-align: center;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        
+        .timeline {
+            max-width: 800px;
+            margin: 80px auto;
+            padding: 0 20px;
+            position: relative;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--accent-color);
+        }
+        
+        .timeline-item {
+            margin-bottom: 60px;
+            position: relative;
+        }
+        
+        .timeline-item:nth-child(odd) {
+            text-align: right;
+            padding-right: 50%;
+        }
+        
+        .timeline-item:nth-child(even) {
+            text-align: left;
+            padding-left: 50%;
+        }
+        
+        .timeline-date {
+            color: var(--accent-color);
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .timeline-content {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--accent-color);
+        }
+        
+        .message-board {
+            max-width: 600px;
+            margin: 80px auto;
+            padding: 40px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            border: 2px solid var(--accent-color);
+            position: relative;
+            z-index: 2;
+        }
+        
+        .message-board h2 {
+            color: var(--accent-color);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .message-input {
+            width: 100%;
+            min-height: 100px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--text-color);
+            border-radius: 10px;
+            padding: 15px;
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 16px;
+            margin-bottom: 15px;
+            resize: vertical;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--accent-color);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .submit-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(255, 0, 0, 0.5);
+        }
+        
+        .messages-list {
+            margin-top: 30px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .message-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 3px solid var(--accent-color);
+        }
+        
+        .message-date {
+            font-size: 12px;
+            color: var(--secondary-color);
+            margin-bottom: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .archive-header h1 {
+                font-size: 32px;
+            }
+            
+            .archive-header {
+                padding: 80px 15px 30px;
+            }
+            
+            .back-link {
+                width: 45px;
+                height: 45px;
+                font-size: 20px;
+                top: 15px;
+                left: 15px;
+            }
+            
+            .polaroid-grid {
+                grid-template-columns: 1fr;
+                padding: 15px;
+                gap: 25px;
+            }
+            
+            .polaroid {
+                max-width: 300px;
+                margin: 0 auto;
+            }
+            
+            .polaroid-image {
+                height: 200px;
+                font-size: 16px;
+            }
+            
+            .polaroid-caption {
+                font-size: 13px;
+            }
+            
+            .timeline {
+                padding: 0 15px;
+            }
+            
+            .timeline h2 {
+                font-size: 28px !important;
+                margin-bottom: 40px;
+            }
+            
+            .timeline-item:nth-child(odd),
+            .timeline-item:nth-child(even) {
+                text-align: left;
+                padding-left: 50px;
+                padding-right: 10px;
+            }
+            
+            .timeline::before {
+                left: 15px;
+            }
+            
+            .timeline-content {
+                font-size: 14px;
+                padding: 15px;
+            }
+            
+            .timeline-date {
+                font-size: 13px;
+            }
+            
+            .message-board {
+                margin: 60px 15px;
+                padding: 25px 15px;
+            }
+            
+            .message-board h2 {
+                font-size: 24px !important;
+            }
+            
+            .message-input {
+                min-height: 80px;
+                font-size: 14px;
+            }
+            
+            .submit-btn {
+                font-size: 15px;
+                padding: 12px;
+            }
+            
+            .message-item {
+                font-size: 14px;
+                padding: 12px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .archive-header h1 {
+                font-size: 26px;
+            }
+            
+            .polaroid-image {
+                height: 180px;
+                font-size: 14px;
+                padding: 15px;
+            }
+            
+            .timeline h2 {
+                font-size: 24px !important;
+            }
+            
+            .timeline-item {
+                margin-bottom: 40px;
+            }
+        }
+        
+        /* Touch-friendly */
+        @media (hover: none) and (pointer: coarse) {
+            .polaroid {
+                cursor: pointer;
+                -webkit-tap-highlight-color: transparent;
+            }
+            
+            .back-link,
+            .submit-btn {
+                min-width: 44px;
+                min-height: 44px;
+            }
+            
+            .polaroid:active {
+                transform: scale(0.98);
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-link">←</a>
+    
+    <div class="archive-header fade-in">
+        <h1>Anılar Arşivi</h1>
+        <p>Zamanın durduğu anlar...</p>
+    </div>
+    
+    <!-- Polaroid Fotoğraflar -->
+    <div class="polaroid-grid">
+        <div class="polaroid fade-in" style="animation-delay: 0.1s;">
+            <div class="polaroid-image">
+                "O gece yıldızlar<br>çok parlaktı"
+            </div>
+            <div class="polaroid-caption">Ama senin gözlerin daha parlaktı...</div>
+        </div>
+        
+        <div class="polaroid fade-in" style="animation-delay: 0.2s;">
+            <div class="polaroid-image" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                "Sessizlik bile<br>konuşuyordu"
+            </div>
+            <div class="polaroid-caption">Aramızdaki kelimelerden daha fazlasını...</div>
+        </div>
+        
+        <div class="polaroid fade-in" style="animation-delay: 0.3s;">
+            <div class="polaroid-image" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                "Son bakışın..."
+            </div>
+            <div class="polaroid-caption">Hala zihnimde, hala acıtıyor...</div>
+        </div>
+        
+        <div class="polaroid fade-in" style="animation-delay: 0.4s;">
+            <div class="polaroid-image" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                "Elimiz değdiğinde"
+            </div>
+            <div class="polaroid-caption">Dünya durmuştu sanki...</div>
+        </div>
+        
+        <div class="polaroid fade-in" style="animation-delay: 0.5s;">
+            <div class="polaroid-image" style="background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);">
+                "Son sözlerin"
+            </div>
+            <div class="polaroid-caption">"Belki bir gün..." demiştin...</div>
+        </div>
+    </div>
+    
+    <!-- Zaman Çizelgesi -->
+    <div class="timeline">
+        <h2 style="text-align: center; color: var(--accent-color); margin-bottom: 60px; font-size: 36px;">Zaman Tüneli</h2>
+        
+        <div class="timeline-item fade-in" style="animation-delay: 0.8s;">
+            <div class="timeline-date">Başlangıç</div>
+            <div class="timeline-content">
+                İlk karşılaştığımız an. Dünya sanki yavaşladı. Gözlerin ilk kez gözlerime değdiğinde, biliyordum...
+            </div>
+        </div>
+        
+        <div class="timeline-item fade-in" style="animation-delay: 0.9s;">
+            <div class="timeline-date">O Gece</div>
+            <div class="timeline-content">
+                Yıldızların altında saatlerce konuştuk. Zaman hiçbir şey ifade etmiyordu. Sadece "şimdi" vardı.
+            </div>
+        </div>
+        
+        <div class="timeline-item fade-in" style="animation-delay: 1s;">
+            <div class="timeline-date">Dönüm Noktası</div>
+            <div class="timeline-content">
+                Bir şeyler değişmeye başladı. Belki de her şey çok güzeldi, bu yüzden korktuk.
+            </div>
+        </div>
+        
+        <div class="timeline-item fade-in" style="animation-delay: 1.1s;">
+            <div class="timeline-date">Son Görüşme</div>
+            <div class="timeline-content">
+                Elveda demedik. Çünkü sonsuza kadar bir şey olacağını düşündük. Ama bazen sonsuzluk, bir an kadar kısa olur...
+            </div>
+        </div>
+        
+        <div class="timeline-item fade-in" style="animation-delay: 1.2s;">
+            <div class="timeline-date">Şimdi</div>
+            <div class="timeline-content">
+                Hala arıyorum. Gözlerini, sesini, kokunu... Belki bir gün, belki bir yerlerde...
+            </div>
+        </div>
+    </div>
+    
+    <!-- Mesaj Panosu -->
+    <div class="message-board fade-in" style="animation-delay: 1.4s;">
+        <h2>Bir Şey Yaz...</h2>
+        <p style="text-align: center; color: var(--secondary-color); margin-bottom: 20px;">Burası senin. İçini dök, kimse yargılamayacak.</p>
+        <textarea class="message-input" id="messageInput" placeholder="Belki o görecek, belki de sadece sen bilecek..."></textarea>
+        <button class="submit-btn" id="submitMessage">Bırak Gitsin</button>
+        
+        <div class="messages-list" id="messagesList"></div>
+    </div>
+    
+    <script src="script.js"></script>
+    <script>
+        // Mesaj sistemi
+        const messageInput = document.getElementById('messageInput');
+        const submitMessage = document.getElementById('submitMessage');
+        const messagesList = document.getElementById('messagesList');
+        
+        function loadMessages() {
+            const messages = JSON.parse(localStorage.getItem('userMessages') || '[]');
+            messagesList.innerHTML = '';
+            messages.reverse().forEach(msg => {
+                const div = document.createElement('div');
+                div.className = 'message-item';
+                div.innerHTML = `
+                    <div class="message-date">${new Date(msg.date).toLocaleString('tr-TR')}</div>
+                    <div>${msg.text}</div>
+                `;
+                messagesList.appendChild(div);
+            });
+        }
+        
+        submitMessage.addEventListener('click', () => {
+            const text = messageInput.value.trim();
+            if (text) {
+                const messages = JSON.parse(localStorage.getItem('userMessages') || '[]');
+                messages.push({
+                    text: text,
+                    date: new Date().toISOString()
+                });
+                localStorage.setItem('userMessages', JSON.stringify(messages));
+                messageInput.value = '';
+                loadMessages();
+                
+                // Başarı animasyonu
+                submitMessage.textContent = '✓ Bırakıldı';
+                setTimeout(() => {
+                    submitMessage.textContent = 'Bırak Gitsin';
+                }, 2000);
+            }
+        });
+        
+        loadMessages();
+        
+        // Polaroid'lere tıklayınca büyüt
+        document.querySelectorAll('.polaroid').forEach(polaroid => {
+            polaroid.addEventListener('click', function() {
+                this.style.position = 'fixed';
+                this.style.top = '50%';
+                this.style.left = '50%';
+                this.style.transform = 'translate(-50%, -50%) scale(1.5) rotate(0deg)';
+                this.style.zIndex = '10000';
+                
+                const overlay = document.createElement('div');
+                overlay.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: rgba(0,0,0,0.9); z-index: 9999;';
+                document.body.appendChild(overlay);
+                
+                const closeOnClick = () => {
+                    this.style.position = '';
+                    this.style.top = '';
+                    this.style.left = '';
+                    this.style.transform = '';
+                    this.style.zIndex = '';
+                    overlay.remove();
+                };
+                
+                overlay.addEventListener('click', closeOnClick);
+                setTimeout(() => {
+                    overlay.addEventListener('click', closeOnClick);
+                }, 100);
+            });
+        });
+    </script>
+</body>
+</html>

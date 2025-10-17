@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neredesin?</title>
+    <meta name="description" content="Kayıp anıların dijital yansıması...">
+    <meta property="og:title" content="Neredesin?">
+    <meta property="og:description" content="Oralarda bir yerlerde hala var gibisin...">
+    <meta property="og:image" content="gözler.png">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#000000">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./gözler.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <!-- Scroll Progress Bar -->
+    <div class="progress-bar" id="progressBar"></div>
+    
+    <!-- Tema Geçiş Butonu -->
+    <button class="theme-toggle" id="themeToggle" aria-label="Tema değiştir">
+        <span class="sun">☀️</span>
+        <span class="moon">🌙</span>
+    </button>
+
+    <!-- Kontrol Paneli -->
+    <div class="control-panel">
+        <button class="control-btn" id="musicBtn" title="Müzik">🎵</button>
+        <button class="control-btn" id="letterBtn" title="Mektup">✉️</button>
+        <button class="control-btn" id="fullscreenBtn" title="Tam Ekran">⛶</button>
+        <button class="control-btn" id="particleBtn" title="Parçacık Efekti">✨</button>
+        <button class="control-btn" id="spaceBtn" title="3D Uzay">🌌</button>
+        <a href="./memories.html" class="control-btn" title="Anılar Arşivi">📚</a>
+    </div>
+
+    <!-- Cursor Efekti -->
+    <div class="cursor-trail" id="cursorTrail"></div>
+
+    <h1 class="fade-in parallax" style="animation-delay:1s;" data-speed="0.5">Oralarda bir yerlerde hala var gibisin.</h1>
+    <h2 class="fade-in parallax" style="animation-delay: 2s;" data-speed="0.3">Olmadığını biliyorum.</h2>
+    <h3 class="fade-in parallax" style="animation-delay: 3s;" data-speed="0.4">Yine de arıyorum.</h3>
+    <h4 class="fade-in parallax" style="animation-delay: 4s;" data-speed="0.2">Belki bir iz,bir işaret</h4>
+    <h5 class="fade-in parallax" style="animation-delay: 5s;" data-speed="0.6">Belki bir umutla...</h5>
+    <h6 class="fade-in parallax" style="animation-delay: 6s;" data-speed="0.3">Aramaktayım gözlerini.</h6>
+    <div class="container">
+        <div class="eye-container" id="eyeContainer">
+            <img src="./gözler.png" alt="Gözler" loading="lazy" id="eyeImage">
+        </div>
+        <div class="text">
+            <h2 id="neredesin" class="fade-in" style="animation-delay: 8s;">Neredesin?</h2>
+            <p>
+               <span class="fade-in" style="animation-delay: 10s;">Yine mi </span>
+               <strong class="kayboldun fade-in" style="animation-delay:10.5s;">kayboldun</strong>?<br> 
+               <span class="fade-in" style="animation-delay:11.5s;">Yine mi </span>
+               <strong class="uzaklardasin fade-in secretTrigger" style="animation-delay:12.5s;" id="changingWord">uzaklardası<span class="n-with-thread" id="nLetter">n</span></strong>?
+            </p>
+        </div>
+    </div>
+
+    <!-- Günün Alıntısı -->
+    <div class="quote-section fade-in" style="animation-delay: 14s;">
+        <blockquote id="dailyQuote">
+            "Bazen kaybolanlar geri gelmez, ama izleri hiç silinmez..."
+        </blockquote>
+    </div>
+
+    <!-- Kırmızı İp -->
+    <svg class="red-thread" id="redThread" xmlns="http://www.w3.org/2000/svg">
+        <path id="threadPath" stroke="#ff0000" stroke-width="2" fill="none" />
+    </svg>
+
+    <!-- Gizli Mesaj -->
+    <div class="secret-message" id="secretMessage">
+        <div class="secret-content">
+            <h3>🌙 Gizli Mesaj 🌙</h3>
+            <p>"Belki de asla gitmedin...<br>Belki de hep buradaydın,<br>Ben sadece bakmayı unuttum."</p>
+            <button class="close-secret" id="closeSecret">✕</button>
+        </div>
+    </div>
+
+    <!-- Mektup Modal -->
+    <div class="letter-modal" id="letterModal">
+        <div class="letter-content">
+            <button class="close-letter" id="closeLetter">✕</button>
+            <h2>Sana Yazmadığım Mektuplar</h2>
+            <div class="letter-body">
+                <p>Kaç kere yazmaya başladım bilsen...</p>
+                <p>Kalem elimde dondu, kelimeler boğazımda düğümlendi.</p>
+                <p>Ne desem yalan gibi geldi. Ne sussam içimde yandı.</p>
+                <p>Belki de en güzel mektup, asla yazılmayan mektuptur.</p>
+                <p>Belki de en gerçek sevda, kelimelerle anlatılamayandır.</p>
+                <p class="signature">— Senin hiç olmayan, hep olan...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Müzik Kontrol -->
+    <audio id="bgMusic" loop preload="none">
+        <source src="./music.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Glitch Overlay -->
+    <div class="glitch-overlay" id="glitchOverlay"></div>
+
+    <!-- 3D Uzay Sahne -->
+    <canvas id="spaceCanvas" style="display: none;"></canvas>
+
+    <!-- Parçacık Container -->
+    <div id="particleContainer"></div>
+
+    <!-- Three.js CDN - Script.js'den ÖNCE yükle -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+    
+    <!-- JavaScript dosyamızı buraya ekliyoruz -->
+    <script defer src="./script.js"></script>
+    
+    <!-- PWA Service Worker Register -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(reg => console.log('✅ Service Worker kayıtlı!', reg))
+                    .catch(err => console.log('❌ Service Worker hatası:', err));
+            });
+        }
+    </script>
+</body>
+</html>

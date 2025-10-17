@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test - Console Logger</title>
+    <style>
+        body {
+            background: #1a1a1a;
+            color: #fff;
+            font-family: monospace;
+            padding: 20px;
+        }
+        #log {
+            background: #000;
+            padding: 15px;
+            border: 1px solid #333;
+            height: 80vh;
+            overflow-y: auto;
+        }
+        .error { color: #ff4444; }
+        .success { color: #44ff44; }
+        .warn { color: #ffaa44; }
+        .info { color: #4444ff; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Site Test ve Console Monitor</h1>
+    <div id="log"></div>
+    
+    <script>
+        const logDiv = document.getElementById('log');
+        
+        function addLog(msg, type = 'info') {
+            const line = document.createElement('div');
+            line.className = type;
+            line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            logDiv.appendChild(line);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+        
+        addLog('🚀 Test başlatılıyor...', 'info');
+        
+        // Ana sayfayı iframe'de yükle ve console'u dinle
+        const iframe = document.createElement('iframe');
+        iframe.src = '/index.html';
+        iframe.style.display = 'none';
+        document.body.appendChild(iframe);
+        
+        // Console override
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+        
+        console.log = function(...args) {
+            addLog(args.join(' '), 'success');
+            originalLog.apply(console, args);
+        };
+        
+        console.error = function(...args) {
+            addLog('ERROR: ' + args.join(' '), 'error');
+            originalError.apply(console, args);
+        };
+        
+        console.warn = function(...args) {
+            addLog('WARNING: ' + args.join(' '), 'warn');
+            originalWarn.apply(console, args);
+        };
+        
+        // Sayfa yüklendiğinde test et
+        setTimeout(() => {
+            addLog('📊 Element Kontrolleri:', 'info');
+            
+            // Test elementleri
+            const tests = [
+                { id: 'progressBar', name: 'Scroll Progress Bar' },
+                { id: 'themeToggle', name: 'Tema Butonu' },
+                { id: 'timeCounter', name: 'Zaman Sayacı' },
+                { id: 'changingWord', name: 'Değişen Kelime' },
+                { id: 'musicBtn', name: 'Müzik Butonu' },
+                { id: 'particleBtn', name: 'Parçacık Butonu' },
+                { id: 'spaceBtn', name: '3D Uzay Butonu' },
+                { id: 'letterBtn', name: 'Mektup Butonu' },
+                { id: 'particleContainer', name: 'Parçacık Container' },
+            ];
+            
+            fetch('/index.html')
+                .then(r => r.text())
+                .then(html => {
+                    tests.forEach(test => {
+                        if (html.includes(`id="${test.id}"`)) {
+                            addLog(`✅ ${test.name} bulundu`, 'success');
+                        } else {
+                            addLog(`❌ ${test.name} bulunamadı!`, 'error');
+                        }
+                    });
+                    
+                    // JavaScript yükleme testi
+                    addLog('', 'info');
+                    addLog('📜 JavaScript Kontrolleri:', 'info');
+                    
+                    return fetch('/script.js');
+                })
+                .then(r => r.text())
+                .then(js => {
+                    if (js.includes('DOMContentLoaded')) {
+                        addLog('✅ DOMContentLoaded event listener mevcut', 'success');
+                    } else {
+                        addLog('❌ DOMContentLoaded event listener YOK!', 'error');
+                    }
+                    
+                    if (js.includes('const isMobile')) {
+                        addLog('✅ Mobil algılama kodu mevcut', 'success');
+                    }
+                    
+                    if (js.includes('timeCounter')) {
+                        addLog('✅ Zaman sayacı kodu mevcut', 'success');
+                    }
+                    
+                    if (js.includes('particleBtn.addEventListener')) {
+                        addLog('✅ Parçacık butonu event listener mevcut', 'success');
+                    }
+                    
+                    addLog('', 'info');
+                    addLog('🎯 Test tamamlandı! Şimdi ana sayfaya git: http://localhost:8080', 'info');
+                    addLog('💡 Console\'da (F12) hata varsa buradan görebilirsin', 'warn');
+                })
+                .catch(err => {
+                    addLog('❌ Dosya okuma hatası: ' + err.message, 'error');
+                });
+        }, 1000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug - Site Test</title>
+    <style>
+        body {
+            background: #000;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .test { margin: 10px 0; padding: 10px; background: #111; }
+        .pass { color: #0f0; }
+        .fail { color: #f00; }
+        .warn { color: #ff0; }
+        button { 
+            background: #333; 
+            color: #0f0; 
+            border: 1px solid #0f0; 
+            padding: 10px 20px; 
+            margin: 5px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+        }
+        button:hover { background: #0f0; color: #000; }
+        #log { 
+            background: #000; 
+            border: 1px solid #0f0; 
+            padding: 15px; 
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Site Debug Testi</h1>
+    <p>Bu sayfa hangi özelliklerin çalışıp çalışmadığını test eder.</p>
+
+    <div class="test">
+        <h3>📋 Dosya Kontrolleri:</h3>
+        <div id="files"></div>
+    </div>
+
+    <div class="test">
+        <h3>🎨 CSS Efekt Kontrolleri:</h3>
+        <button onclick="testCSS()">CSS Kurallarını Kontrol Et</button>
+        <div id="cssResult"></div>
+    </div>
+
+    <div class="test">
+        <h3>🎯 Manuel Testler:</h3>
+        <button onclick="testParticle()">Parçacık Oluştur</button>
+        <button onclick="testRaindrop()">Yağmur Damlası Oluştur</button>
+        <button onclick="testThreeJS()">Three.js Kontrol</button>
+    </div>
+
+    <div class="test">
+        <h3>📡 CDN & Servisler:</h3>
+        <div id="services"></div>
+    </div>
+
+    <div id="log"></div>
+
+    <script>
+        const log = document.getElementById('log');
+        
+        function addLog(msg, type = 'info') {
+            const p = document.createElement('p');
+            p.className = type;
+            p.innerHTML = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            log.appendChild(p);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        // Dosya kontrolleri
+        const files = ['style.css', 'script.js', 'manifest.json', 'service-worker.js', 'gözler.png'];
+        const filesDiv = document.getElementById('files');
+        
+        files.forEach(file => {
+            fetch(file)
+                .then(r => {
+                    if (r.ok) {
+                        filesDiv.innerHTML += `<span class="pass">✅ ${file}</span><br>`;
+                        addLog(`${file} yüklendi`, 'pass');
+                    } else {
+                        filesDiv.innerHTML += `<span class="fail">❌ ${file} (${r.status})</span><br>`;
+                        addLog(`${file} BULUNAMADI (${r.status})`, 'fail');
+                    }
+                })
+                .catch(e => {
+                    filesDiv.innerHTML += `<span class="fail">❌ ${file} (HATA)</span><br>`;
+                    addLog(`${file} yükleme hatası: ${e.message}`, 'fail');
+                });
+        });
+
+        // Three.js kontrolü
+        fetch('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js')
+            .then(r => {
+                if (r.ok) {
+                    document.getElementById('services').innerHTML += '<span class="pass">✅ Three.js CDN</span><br>';
+                    addLog('Three.js CDN erişilebilir', 'pass');
+                } else {
+                    document.getElementById('services').innerHTML += '<span class="fail">❌ Three.js CDN</span><br>';
+                    addLog('Three.js CDN ERİŞİLEMİYOR', 'fail');
+                }
+            })
+            .catch(e => {
+                document.getElementById('services').innerHTML += '<span class="fail">❌ Three.js CDN (HATA)</span><br>';
+                addLog('Three.js CDN hatası: ' + e.message, 'fail');
+            });
+
+        // Service Worker kontrolü
+        if ('serviceWorker' in navigator) {
+            document.getElementById('services').innerHTML += '<span class="pass">✅ Service Worker API</span><br>';
+            addLog('Service Worker destekleniyor', 'pass');
+        } else {
+            document.getElementById('services').innerHTML += '<span class="fail">❌ Service Worker API</span><br>';
+            addLog('Service Worker DESTEKLENMİYOR', 'fail');
+        }
+
+        // CSS kurallarını kontrol et
+        function testCSS() {
+            const result = document.getElementById('cssResult');
+            result.innerHTML = '';
+            
+            const cssClasses = ['.raindrop', '.particle', '.star', '.snowflake', '.red-thread', '.cursor-trail'];
+            
+            fetch('style.css')
+                .then(r => r.text())
+                .then(css => {
+                    cssClasses.forEach(cls => {
+                        if (css.includes(cls)) {
+                            result.innerHTML += `<span class="pass">✅ ${cls} tanımlı</span><br>`;
+                            addLog(`CSS: ${cls} bulundu`, 'pass');
+                        } else {
+                            result.innerHTML += `<span class="fail">❌ ${cls} YOK</span><br>`;
+                            addLog(`CSS: ${cls} BULUNAMADI`, 'fail');
+                        }
+                    });
+                })
+                .catch(e => {
+                    result.innerHTML = `<span class="fail">CSS okunamadı: ${e.message}</span>`;
+                    addLog('CSS okuma hatası: ' + e.message, 'fail');
+                });
+        }
+
+        // Parçacık test
+        function testParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'particle star';
+            particle.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                width: 4px;
+                height: 4px;
+                background: white;
+                border-radius: 50%;
+                z-index: 9999;
+            `;
+            document.body.appendChild(particle);
+            addLog('Test parçacık oluşturuldu (ekranın ortasında)', 'pass');
+            
+            setTimeout(() => {
+                particle.remove();
+                addLog('Test parçacık kaldırıldı', 'warn');
+            }, 3000);
+        }
+
+        // Yağmur damlası test
+        function testRaindrop() {
+            const drop = document.createElement('div');
+            drop.className = 'raindrop';
+            drop.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 50%;
+                width: 2px;
+                height: 50px;
+                background: linear-gradient(transparent, rgba(255,255,255,0.6));
+                z-index: 9999;
+                animation: fall 2s linear;
+            `;
+            document.body.appendChild(drop);
+            addLog('Test yağmur damlası oluşturuldu', 'pass');
+            
+            setTimeout(() => {
+                drop.remove();
+                addLog('Test yağmur damlası kaldırıldı', 'warn');
+            }, 2000);
+        }
+
+        // Three.js test
+        function testThreeJS() {
+            if (typeof THREE !== 'undefined') {
+                addLog('✅ THREE.js YÜKLENDİ!', 'pass');
+                alert('✅ Three.js çalışıyor!');
+            } else {
+                addLog('❌ THREE.js YÜKLENMEDI', 'fail');
+                
+                // Script tag ekleyip tekrar dene
+                const script = document.createElement('script');
+                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+                script.onload = () => {
+                    addLog('Three.js yüklendi (manuel)', 'pass');
+                    alert('✅ Three.js şimdi yüklendi!');
+                };
+                script.onerror = () => {
+                    addLog('Three.js yüklenemedi!', 'fail');
+                    alert('❌ Three.js yüklenemedi!');
+                };
+                document.head.appendChild(script);
+            }
+        }
+
+        // Sayfa yüklendiğinde otomatik testler
+        window.addEventListener('load', () => {
+            addLog('=== DEBUG SAYFASI YÜKLENDİ ===', 'warn');
+            addLog('User Agent: ' + navigator.userAgent, 'info');
+            addLog('URL: ' + window.location.href, 'info');
+            
+            // DOMContentLoaded kontrolü
+            addLog('DOMContentLoaded tetiklendi', 'pass');
+        });
+
+        // Hata yakalama
+        window.onerror = function(msg, url, line, col, error) {
+            addLog(`GLOBAL HATA: ${msg} (${url}:${line}:${col})`, 'fail');
+            return false;
+        };
+
+        addLog('Debug scripti hazır. Butonlara tıklayarak test et!', 'warn');
+    </script>
+</body>
+</html>
